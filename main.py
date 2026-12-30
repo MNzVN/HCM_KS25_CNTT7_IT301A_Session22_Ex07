@@ -17,46 +17,59 @@ def show_menu():
 def main():
     """Vòng lặp menu; bắt đầu với giải pháp 2; lỗi dữ liệu in "Lỗi: <thông báo>"."""
     prices = make_prices()
-    count = count_pairs_v2
+    solution_id = "2"
+    count_fn = choose(solution_id)
 
-    show_menu()
     while True:
-        choice = input("Chọn chức năng (1-6): ").strip()
-        if choice == "1":
-            print("Giá (nghìn đồng): " + ", ".join(str(price) for price in prices))
-            print(f"Có {len(prices)} sản phẩm")
-        elif choice == "2":
-            try:
-                count = choose(input("Chọn giải pháp (1 hoặc 2): "))
-            except ValueError as error:
-                print("Lỗi: " + str(error))
-                continue
-            print("Đang dùng giải pháp " + ("1" if count is count_pairs_v1 else "2"))
-        elif choice == "3":
-            try:
-                voucher = check_voucher(input("Mã giảm giá (nghìn đồng): "))
-            except ValueError as error:
-                print("Lỗi: " + str(error))
-                continue
-            print(f"Mã {voucher}: {count(prices, voucher)} cách ghép")
-        elif choice == "4":
-            try:
-                rows = count_many(count, prices, input("Các mã giảm giá (nghìn đồng): "))
-            except ValueError as error:
-                print("Lỗi: " + str(error))
-                continue
-            for voucher, ways in rows:
-                print(f"Mã {voucher}: {ways} cách ghép")
-        elif choice == "5":
-            print("n | giải pháp 1 (ms) | giải pháp 2 (ms)")
-            for size, time_v1, time_v2 in benchmark():
-                print(f"n={size} | {time_v1:.3g} | {time_v2:.3g}")
-        elif choice == "6":
-            print("Tạm biệt!")
-            break
-        else:
-            print("Lựa chọn không hợp lệ, vui lòng nhập số từ 1 đến 6.")
         show_menu()
+        choice = input("Chọn chức năng (1-6): ").strip()
+
+        match choice:
+            case "1":
+                print(f"Giá sản phẩm (nghìn đồng): {prices}")
+                print(f"Có {len(prices)} sản phẩm")
+
+            case "2":
+                print("1. Thử mọi cặp vị trí i < j")
+                print("2. Duyệt một lượt bằng từ điển (dict)")
+                sub = input("Chọn giải pháp (1-2): ").strip()
+                try:
+                    count_fn = choose(sub)
+                    solution_id = sub
+                    print(f"Đang dùng giải pháp {solution_id}")
+                except ValueError as error:
+                    print(f"Lỗi: {error}")
+
+            case "3":
+                voucher_text = input("Nhập giá trị mã giảm giá: ")
+                try:
+                    voucher = check_voucher(voucher_text)
+                    ways = count_fn(prices, voucher)
+                    print(f"Mã {voucher}: có {ways} cách ghép (giải pháp {solution_id})")
+                except ValueError as error:
+                    print(f"Lỗi: {error}")
+
+            case "4":
+                multi_text = input("Nhập các mã (cách nhau dấu ;): ")
+                try:
+                    results = count_many(count_fn, prices, multi_text)
+                    for voucher, ways in results:
+                        print(f"Mã {voucher}: {ways} cách ghép")
+                except ValueError as error:
+                    print(f"Lỗi: {error}")
+
+            case "5":
+                rows = benchmark()
+                print("n | giải pháp 1 (ms) | giải pháp 2 (ms)")
+                for n, ms1, ms2 in rows:
+                    print(f"{n} | {ms1:.2f} | {ms2:.2f}")
+
+            case "6":
+                print("Tạm biệt!")
+                break
+
+            case _:
+                print("Lựa chọn không hợp lệ, vui lòng nhập số từ 1 đến 6.")
 
 
 if __name__ == "__main__":

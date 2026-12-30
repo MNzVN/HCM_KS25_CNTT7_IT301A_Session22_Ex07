@@ -18,49 +18,52 @@ def check_voucher(text):
 
 def count_pairs_v1(prices, voucher):
     """Giải pháp 1: thử mọi cặp vị trí i < j, đếm số cặp có tổng đúng bằng voucher."""
-    count = 0
-    for i in range(len(prices)):
-        for j in range(i + 1, len(prices)):
+    total = 0
+    n = len(prices)
+    for i in range(n):
+        for j in range(i + 1, n):
             if prices[i] + prices[j] == voucher:
-                count += 1
-    return count
+                total += 1
+    return total
 
 
 def count_pairs_v2(prices, voucher):
     """Giải pháp 2: duyệt một lượt, từ điển ghi số lần mỗi giá đã xuất hiện; kết quả phải bằng giải pháp 1."""
     seen = {}
-    count = 0
+    total = 0
     for price in prices:
-        needed = voucher - price
-        count += seen.get(needed, 0)
+        need = voucher - price
+        if need in seen:
+            total += seen[need]
         seen[price] = seen.get(price, 0) + 1
-    return count
+    return total
 
 
 def choose(which):
     """Trả hàm đếm theo lựa chọn "1" hoặc "2" (cho phép khoảng trắng); khác thì báo lỗi."""
-    text = which.strip()
-    if text == "1":
+    choice = str(which).strip()
+    if choice == "1":
         return count_pairs_v1
-    if text == "2":
+    if choice == "2":
         return count_pairs_v2
     raise ValueError("Giải pháp phải là 1 hoặc 2")
 
 
 def count_many(count, prices, text):
     """text dạng "200; 240": trả list (voucher, số cách ghép) theo thứ tự nhập, dùng hàm count được truyền vào. Rỗng thì báo lỗi; mã thứ k sai thì báo kèm số thứ tự."""
-    parts = [part.strip() for part in text.split(";") if part.strip()]
-    if not parts:
-        raise ValueError("Chưa nhập mã giảm giá nào")
+    raw = text.strip()
+    if not raw:
+        raise ValueError("Vui lòng nhập ít nhất một mã giảm giá")
 
-    result = []
-    for index, part in enumerate(parts, 1):
+    results = []
+    parts = raw.split(";")
+    for idx, part in enumerate(parts, start=1):
         try:
             voucher = check_voucher(part)
         except ValueError as error:
-            raise ValueError(f"Mã thứ {index}: {error}") from error
-        result.append((voucher, count(prices, voucher)))
-    return result
+            raise ValueError(f"Mã thứ {idx}: {error}")
+        results.append((voucher, count(prices, voucher)))
+    return results
 
 
 def benchmark(sizes=(500, 1000, 2000)):
